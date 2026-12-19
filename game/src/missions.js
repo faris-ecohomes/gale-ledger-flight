@@ -25,7 +25,7 @@ export function updateMissions(state, dt, events) {
 
   if (state.phase === PHASE.RINGS) {
     const altErr = Math.abs(p.alt - objective.alt);
-    if (dist < objective.radius && altErr < 150) {
+    if (dist < objective.radius && altErr < 185) {
       objective.done = true;
       state.ringIndex += 1;
       state.combo += 1;
@@ -43,7 +43,7 @@ export function updateMissions(state, dt, events) {
       } else {
         say(state, `Ring ${state.ringIndex}/${state.sortie.rings} inked. Combo x${state.combo} — the front is recalculating.`);
       }
-    } else if (dist < objective.radius * 0.55 && altErr >= 150) {
+    } else if (dist < objective.radius * 0.55 && altErr >= 185) {
       // Threaded the ring plane at the wrong height: combo breaks, ring stays.
       if (state.combo > 0) { state.combo = 0; say(state, 'Off-height through the ring — combo torn out of the ledger.'); }
     }

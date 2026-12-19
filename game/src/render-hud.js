@@ -39,7 +39,7 @@ export function drawChart(ctx, state, x, y, w, h, big = false) {
   for (const storm of state.storms) {
     const [sx, sy] = toMap(storm.x, storm.y);
     const sr = (storm.radius / 6600) * mw;
-    ctx.fillStyle = storm.guard ? 'rgba(255,110,80,0.20)' : 'rgba(150,160,200,0.14)';
+    ctx.fillStyle = storm.guard ? 'rgba(255,110,80,0.16)' : 'rgba(150,160,200,0.09)';
     ctx.strokeStyle = storm.guard ? 'rgba(255,140,100,0.8)' : 'rgba(170,180,220,0.5)';
     ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     if (big) {
@@ -149,8 +149,9 @@ function bar(ctx, x, y, w, label, frac, color, text) {
   if (frac > 0.01) {
     ctx.beginPath(); ctx.roundRect(x + 62, y - 7, (w - 62) * Math.max(0, Math.min(1, frac)), 13, 6); ctx.fill();
   }
-  ctx.font = `800 11px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = '#0c1424';
-  ctx.fillText(text, x + w - 6, y + 4);
+  ctx.font = `800 11px ${FONT}`; ctx.textAlign = 'right';
+  ctx.fillStyle = frac > 0.82 ? '#0c1424' : INK;
+  ctx.fillText(text, x + w - 8, y + 4);
 }
 
 export function drawHud(ctx, state, read) {
@@ -177,11 +178,11 @@ export function drawHud(ctx, state, read) {
   // Score + combo.
   ctx.textAlign = 'right';
   ctx.font = `900 22px ${FONT}`; ctx.fillStyle = INK;
-  ctx.fillText(state.score.toLocaleString('en-US'), W - 150, 33);
+  ctx.fillText(state.score.toLocaleString('en-US'), W - 196, 33);
   ctx.font = `700 10px ${FONT}`; ctx.fillStyle = 'rgba(244,234,210,0.7)';
-  ctx.fillText('LEDGER SCORE', W - 150, 45);
+  ctx.fillText('LEDGER SCORE', W - 196, 45);
   if (state.combo > 0) {
-    ctx.font = `900 26px ${FONT}`; ctx.fillStyle = '#ffd76a';
+    ctx.font = `900 23px ${FONT}`; ctx.fillStyle = '#ffd76a';
     ctx.fillText(`COMBO x${state.combo}`, W - 16, 34);
   } else {
     ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,234,210,0.65)';
@@ -202,9 +203,14 @@ export function drawHud(ctx, state, read) {
     ctx.moveTo(0, -17); ctx.lineTo(9, 8); ctx.lineTo(0, 3); ctx.lineTo(-9, 8);
     ctx.closePath(); ctx.fill();
     ctx.restore();
-    ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = INK;
+    ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center';
     const what = state.phase === PHASE.RINGS ? `Ring ${state.ringIndex + 1}` : state.phase === PHASE.DROP ? 'Drop zone' : 'Landing strip';
-    ctx.fillText(`${what} · ${dist} m · bearing ${String(Math.round(want)).padStart(3, '0')}°`, W / 2, 122);
+    const label = `${what} · ${dist} m · bearing ${String(Math.round(want)).padStart(3, '0')}°`;
+    const lw = ctx.measureText(label).width + 22;
+    ctx.fillStyle = 'rgba(8,14,26,0.62)';
+    ctx.beginPath(); ctx.roundRect(W / 2 - lw / 2, 106, lw, 23, 7); ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.fillText(label, W / 2, 122);
   }
 
   // Left instruments.
@@ -250,20 +256,20 @@ export function drawHud(ctx, state, read) {
   drawChart(ctx, state, 14, 452, 302, 212);
 
   // Checklist + radio, bottom centre.
-  panel(ctx, 428, 592, 424, 72, null);
+  panel(ctx, 428, 580, 424, 84, null);
   const items = checklist(state);
   ctx.textAlign = 'left';
   items.forEach((item, i) => {
     const ix = 444 + i * 138;
     ctx.font = `900 15px ${FONT}`;
     ctx.fillStyle = item.done ? '#7dffb0' : 'rgba(244,234,210,0.4)';
-    ctx.fillText(item.done ? '☑' : '☐', ix, 618);
+    ctx.fillText(item.done ? '☑' : '☐', ix, 606);
     ctx.font = `700 11.5px ${FONT}`;
     ctx.fillStyle = item.done ? '#b8ffd2' : INK;
-    wrapText(ctx, item.label, ix + 20, 618, 112, 14);
+    wrapText(ctx, item.label, ix + 20, 606, 112, 14);
   });
-  ctx.font = `italic 600 12.5px ${FONT}`; ctx.fillStyle = '#ffd9a0';
-  wrapText(ctx, `📻 ${state.radio}`, 444, 652, 392, 15);
+  ctx.font = `italic 600 12px ${FONT}`; ctx.fillStyle = '#ffd9a0';
+  wrapText(ctx, `📻 ${state.radio}`, 444, 640, 392, 14);
 
   // Fuel / hull / throttle, bottom right.
   panel(ctx, W - 330, 496, 316, 168, 'FLYING BOAT');
@@ -375,9 +381,9 @@ export function drawMenu(ctx, state, hoverSortie) {
   ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,234,210,0.85)';
   const next = state.contracts.find((c) => !state.stampedContracts.has(c.id));
   if (next) wrapText(ctx, `Next contract ${next.id}: ${next.cargo}, ${airfieldByCode(next.from).name} → ${airfieldByCode(next.to).name}, ${next.pay} marks${next.fragile ? ', fragile' : ''}.`, 838, 516, 398, 16);
-  ctx.fillText('18 refits wait at Gale Depot Nine — pontons, storm glass, gust dampers…', 838, 556);
+  ctx.fillText('18 refits at Gale Depot Nine: pontons, storm glass, gust dampers…', 838, 556);
   ctx.font = `700 12.5px ${FONT}`; ctx.fillStyle = '#ffd9a0';
-  ctx.fillText('W/S pitch · A/D bank · R/F throttle · SPACE pod/flare · hold mouse to steer', 838, 580);
+  ctx.fillText('W/S pitch · A/D bank · R/F throttle · SPACE pod/flare', 838, 580);
 
   ctx.font = `600 12.5px ${FONT}`; ctx.fillStyle = 'rgba(244,234,210,0.8)'; ctx.textAlign = 'left';
   ctx.fillText('Keys 1–9, 0, -, = also launch sorties 1–12.', 30, H - 44);

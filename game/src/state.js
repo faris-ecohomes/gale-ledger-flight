@@ -112,7 +112,7 @@ export function startSortie(state, sortieN) {
       x: from.x + dx * t + px * side,
       y: from.y + dy * t + py * side,
       alt: 300 + rng() * 420,
-      radius: 95,
+      radius: 128,
       done: false,
     });
   }
@@ -127,12 +127,14 @@ export function startSortie(state, sortieN) {
 
   state.storms = STORM_FRONTS.map((front, i) => {
     const home = airfieldByCode(front.home);
-    // The sortie's named guard front sits near the route midpoint.
+    // The sortie's named guard front sits near the route midpoint; early
+    // sorties keep it at arm's length, late sorties put it on the ring line.
     const guard = i === (sortie.n % STORM_FRONTS.length);
+    const guardOffset = 1450 - sortie.storm * 950;
     return {
       ...front,
-      x: guard ? from.x + dx * 0.55 + px * 520 : home.x,
-      y: guard ? from.y + dy * 0.55 + py * 520 : home.y,
+      x: guard ? from.x + dx * 0.55 + px * guardOffset : home.x,
+      y: guard ? from.y + dy * 0.55 + py * guardOffset : home.y,
       phase: rng() * Math.PI * 2,
       guard,
     };
@@ -152,8 +154,8 @@ export function checklist(state) {
   return [
     { label: `Storm rings ${Math.min(state.ringIndex, ringsTotal)}/${ringsTotal}`,
       done: state.phase !== PHASE.RINGS },
-    { label: state.phase === PHASE.RINGS ? 'Drop cargo pod on the zone'
-        : state.podsLeft < 2 ? 'Cargo pod away — stamped' : 'Drop cargo pod on the zone',
+    { label: state.phase === PHASE.RINGS ? 'Drop cargo pod'
+        : state.podsLeft < 2 ? 'Cargo stamped' : 'Drop cargo pod',
       done: state.phase === PHASE.LAND || state.phase === PHASE.DONE },
     { label: `Land at ${state.sortie ? airfieldByCode(state.sortie.to).name : '—'}`,
       done: state.phase === PHASE.DONE },

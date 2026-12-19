@@ -28,6 +28,6 @@ if (existsSync(join(repoRoot, 'screenshots'))) {
   copyTreeSorted(join(repoRoot, 'screenshots'), join(outputDir, 'screenshots'));
 }
 
-const dossier = buildDossier(outputDir, {});
+const dossier = buildDossier(outputDir, { text_max_bytes: 1024 * 1024 });
 writeFileSync(join(outputDir, 'dossier.json'), dossier);
 console.log(`gale-ledger: wrote game, screenshots and dossier.json (${dossier.length} bytes) to ${outputDir}`);

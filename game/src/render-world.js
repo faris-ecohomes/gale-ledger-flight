@@ -115,8 +115,8 @@ function drawCloudLayer(ctx, state, pal, horizon) {
     const wx = p.x + ((i * 733) % 5200) - 2600;
     const wy = p.y + ((i * 1049) % 5200) - 2600;
     const pr = project(state, wx, wy, 760 + rng() * 260);
-    if (!pr || pr.forward > 4200) continue;
-    const w = Math.min(420, 300 * pr.scale + 30);
+    if (!pr || pr.forward > 4200 || pr.forward < 650) continue;
+    const w = Math.min(300, 210 * pr.scale + 24);
     cloudPuff(ctx, pr.x, pr.y, w, w * 0.24);
   }
   // High streak clouds glued to the sky for speed feel.
@@ -169,7 +169,7 @@ function drawIslands(ctx, state, pal) {
   }
   for (const field of AIRFIELDS) {
     const pr = project(state, field.x, field.y, 0);
-    if (pr && pr.forward < 5200) drawables.push({ pr, isle: { r: 300, peak: 0.7 }, named: field });
+    if (pr && pr.forward < 5200) drawables.push({ pr, isle: { r: 238, peak: 0.62 }, named: field });
   }
   drawables.sort((a, b) => b.pr.forward - a.pr.forward);
   for (const d of drawables) {
@@ -182,7 +182,7 @@ function drawIslands(ctx, state, pal) {
     ctx.fillStyle = d.named ? '#2e6b4f' : '#35684c';
     ctx.beginPath(); ctx.ellipse(pr.x, pr.y - r * 0.07, r * 0.86, r * 0.27, 0, 0, Math.PI * 2); ctx.fill();
     if (d.isle.peak > 0.45) {
-      const peakH = r * (0.34 + d.isle.peak * 0.3);
+      const peakH = r * (0.22 + d.isle.peak * 0.2);
       ctx.fillStyle = '#274d43';
       ctx.beginPath();
       ctx.moveTo(pr.x - r * 0.52, pr.y - r * 0.08);
@@ -274,10 +274,12 @@ function drawStormCells(ctx, state) {
     ctx.lineTo(pr.x + r * 0.72, pr.y);
     ctx.closePath(); ctx.fill();
     // Anvil cloud mass.
-    ctx.fillStyle = storm.guard ? 'rgba(38,44,66,0.92)' : 'rgba(52,60,84,0.85)';
-    cloudPuff(ctx, pr.x, topY + r * 0.22, r * 1.7, r * 0.34);
-    ctx.fillStyle = 'rgba(28,34,52,0.9)';
-    cloudPuff(ctx, pr.x - r * 0.2, topY + r * 0.36, r * 1.25, r * 0.28);
+    ctx.fillStyle = storm.guard ? 'rgba(38,44,66,0.88)' : 'rgba(52,60,84,0.78)';
+    cloudPuff(ctx, pr.x, topY + r * 0.22, r * 1.35, r * 0.27);
+    ctx.fillStyle = 'rgba(28,34,52,0.85)';
+    cloudPuff(ctx, pr.x - r * 0.16, topY + r * 0.36, r * 1.0, r * 0.22);
+    ctx.fillStyle = 'rgba(255,205,170,0.20)';
+    cloudPuff(ctx, pr.x + r * 0.18, topY + r * 0.1, r * 0.9, r * 0.13);
     // Lightning flicker, deterministic per front.
     const flicker = Math.sin(state.elapsed * 13 + storm.phase * 40) > 0.965;
     if (flicker) {
@@ -444,10 +446,10 @@ function drawPlane(ctx, state) {
   ctx.fillStyle = 'rgba(230,238,248,0.16)';
   ctx.beginPath(); ctx.ellipse(0, 0, 86, 30, 0, 0, Math.PI * 2); ctx.fill();
   ctx.rotate(p.propAngle);
-  ctx.fillStyle = 'rgba(40,36,32,0.85)';
+  ctx.fillStyle = 'rgba(40,36,32,0.62)';
   for (let i = 0; i < 3; i++) {
     ctx.save(); ctx.rotate((i * Math.PI * 2) / 3);
-    ctx.beginPath(); ctx.ellipse(0, -40, 7, 42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, -30, 5.5, 31, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   ctx.restore();
