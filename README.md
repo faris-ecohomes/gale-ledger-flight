@@ -1,8 +1,8 @@
 # Gale Ledger
 
-[![make.fun competition](https://make.fun/competitions/best-flight-game-20261219-1200/badge.svg)](https://make.fun/competitions/best-flight-game-20261219-1200)
-[![rank](https://make.fun/repos/faris-ecohomes/gale-ledger-flight/rank.svg)](https://make.fun/repos/faris-ecohomes/gale-ledger-flight)
-[![reward](https://make.fun/repos/faris-ecohomes/gale-ledger-flight/reward.svg)](https://make.fun/repos/faris-ecohomes/gale-ledger-flight)
+[![make.fun competition](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/faris-ecohomes/gale-ledger-flight/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/faris-ecohomes/gale-ledger-flight/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
 
 You are the courier pilot of a storm archipelago, flying a gold-cheatlined
 flying boat between lantern-lit island airfields. Every route you complete is
